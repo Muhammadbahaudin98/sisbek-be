@@ -1,0 +1,114 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma/client"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+
+model Users { 
+  id    String @id @default(cuid())
+  name  String
+  email String @unique
+  password String
+  role Role
+  pelanggaran Pelanggaran[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+} 
+
+enum Role {
+  BK
+  KESISWAAN
+}
+
+model AcademicYear {
+  id    String @id @default(cuid())
+  name  String
+  isActive Boolean @default(false)
+  classes Classes[]
+  pelanggaran Pelanggaran[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Classes {
+  id  String @id @default(cuid())
+  name String
+  jenjang Jenjang
+  academicYearId String
+  students Students[]
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum Jenjang {
+  Mts
+  MA
+}
+
+model Tipe_Pelanggaran {
+  id  String @id @default(cuid())
+  kode Int?
+  name String
+  point Int
+  deskripsi String?
+  category Category
+  pelanggaran Pelanggaran[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum Category {
+  Ringan
+  Sedang
+  Berat
+}
+
+model Students {
+  id  String @id @default(cuid())
+  name String
+  nisn String @unique
+  classId String
+  pelanggaran Pelanggaran[]
+  class Classes @relation(fields: [classId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Pelanggaran {
+  id  String @id @default(cuid())
+  studentId String
+  student Students @relation(fields: [studentId], references: [id])
+  tipePelanggaranId String
+  tipePelanggaran    Tipe_Pelanggaran @relation(fields: [tipePelanggaranId], references: [id])
+  date DateTime
+  description String?
+  point Int
+  tahapKe Int
+  status Status
+  dicatatOlehId String
+  dicatatOleh Users @relation(fields: [dicatatOlehId], references: [id])
+  catatanBk String?
+  catatanKesiswaan String?
+  academicYearId String
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([studentId, tipePelanggaranId, academicYearId])
+}
+enum Status {
+  Ditindak
+  Dieskalasi_bk
+  Ditindak_bk
+  Disanksi
+}
